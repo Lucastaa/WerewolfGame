@@ -29,6 +29,9 @@ public class ChatManager : NetworkBehaviour
             return;
         }
 
+        // Ban đêm và người đã chết không được chat
+        if (GameManager.Instance != null && !GameManager.Instance.CanLocalPlayerChat) return;
+
         if (!string.IsNullOrEmpty(chatInput.text))
         {
             // 2. Lấy Nickname (Nếu bạn đã lưu vào NetworkHandler hoặc Runner)

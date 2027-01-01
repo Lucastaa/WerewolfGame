@@ -65,6 +65,7 @@
     "AssembliesToWeave": [
         "Fusion.Unity",
         "Assembly-CSharp",
+        "MyGameScripts",
         "Assembly-CSharp-firstpass",
         "Fusion.Addons.Physics",
         "Fusion.Addons.FSM"
