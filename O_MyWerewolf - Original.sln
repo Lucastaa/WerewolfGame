@@ -1,0 +1,69 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 11.00
+# Visual Studio 2010
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Fusion.Unity.Editor", "Fusion.Unity.Editor.csproj", "{44e6251b-9f87-002c-7840-5b40e3db8748}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SimpleScrollSnap", "SimpleScrollSnap.csproj", "{0d38d1c4-eb3e-d837-b59a-cc28621d677a}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MyGameScripts", "MyGameScripts.csproj", "{109a9df6-ed1c-183a-d5bb-45ffb381ffb4}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Fusion.Unity", "Fusion.Unity.csproj", "{d99d445d-80a2-1ad4-f871-069f4cb48489}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Assembly-CSharp", "Assembly-CSharp.csproj", "{c4bf4a88-827e-b3a8-2641-03134828ef41}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SimpleScrollSnapEditor", "SimpleScrollSnapEditor.csproj", "{4e8947d2-85d7-c50c-870b-b6f5ae7f9518}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SimpleInspectorAttributesEditor", "SimpleInspectorAttributesEditor.csproj", "{f9235858-5486-eba8-047e-7f60314b991d}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Utilities", "Utilities.csproj", "{0a087264-15c7-4ebf-3565-35da9661c299}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CopyrightNoticeEditor", "CopyrightNoticeEditor.csproj", "{f83526d9-f484-9165-91fc-3a7a8d7b2ff1}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SimpleInspectorAttributes", "SimpleInspectorAttributes.csproj", "{c2584830-5d4d-a501-f7e7-1f83f3056b7c}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Unity.Fusion.CodeGen", "Unity.Fusion.CodeGen.csproj", "{f2f28526-4451-c3be-d040-e6fdc2e4e09d}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UtilitiesEditor", "UtilitiesEditor.csproj", "{c93555fc-5f8b-c5ff-8520-8cf36862e87a}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PhotonWebSocket", "PhotonWebSocket.csproj", "{0012420f-0dc5-c818-981c-3dae43425e85}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Assembly-CSharp-Editor", "Assembly-CSharp-Editor.csproj", "{c5dd14ab-127b-6f02-26cf-eb193995a099}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{44e6251b-9f87-002c-7840-5b40e3db8748}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{44e6251b-9f87-002c-7840-5b40e3db8748}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0d38d1c4-eb3e-d837-b59a-cc28621d677a}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0d38d1c4-eb3e-d837-b59a-cc28621d677a}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{109a9df6-ed1c-183a-d5bb-45ffb381ffb4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{109a9df6-ed1c-183a-d5bb-45ffb381ffb4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{d99d445d-80a2-1ad4-f871-069f4cb48489}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{d99d445d-80a2-1ad4-f871-069f4cb48489}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{c4bf4a88-827e-b3a8-2641-03134828ef41}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{c4bf4a88-827e-b3a8-2641-03134828ef41}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4e8947d2-85d7-c50c-870b-b6f5ae7f9518}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4e8947d2-85d7-c50c-870b-b6f5ae7f9518}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{f9235858-5486-eba8-047e-7f60314b991d}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{f9235858-5486-eba8-047e-7f60314b991d}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0a087264-15c7-4ebf-3565-35da9661c299}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0a087264-15c7-4ebf-3565-35da9661c299}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{f83526d9-f484-9165-91fc-3a7a8d7b2ff1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{f83526d9-f484-9165-91fc-3a7a8d7b2ff1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{c2584830-5d4d-a501-f7e7-1f83f3056b7c}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{c2584830-5d4d-a501-f7e7-1f83f3056b7c}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{f2f28526-4451-c3be-d040-e6fdc2e4e09d}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{f2f28526-4451-c3be-d040-e6fdc2e4e09d}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{c93555fc-5f8b-c5ff-8520-8cf36862e87a}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{c93555fc-5f8b-c5ff-8520-8cf36862e87a}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0012420f-0dc5-c818-981c-3dae43425e85}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0012420f-0dc5-c818-981c-3dae43425e85}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{c5dd14ab-127b-6f02-26cf-eb193995a099}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{c5dd14ab-127b-6f02-26cf-eb193995a099}.Debug|Any CPU.Build.0 = Debug|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

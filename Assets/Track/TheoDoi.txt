@@ -1,0 +1,23 @@
+Theo dõi công việc đang làm UI/UX, 
+Card Gallery đã chạy ổn định. Option 2 là hình dọc. 
+Thay đổi font và tiếp theo là button hấp dẫn hơn
+Mẹo nhỏ:
+Nếu sau này bạn thấy game bị giật mỗi khi mở bài, hãy thử chuyển sang cơ chế Object Pooling 
+(tức là tạo sẵn 10-15 cái Card ẩn đi, khi cần thì chỉ đổi hình rồi hiện lên). 
+Nhưng hiện tại, với số lượng bài ít như game Ma Sói, cách bạn đang làm là hoàn toàn chấp nhận được.
+
+Về phần Networking thì đã chuyển đổi trên Photon Engine.
+Cần làm lại sau chuyển đổi file script. Đã làm xong phần chat
+
+
+Game Manager đang chuyển đổi từng phần:
+Enum GamePhase: mới Lobby và roleAssignment, coi chừng có xung đột với role script có sẵn.
+Bắt đầu làm phần bấm phím start là chia bài
+Đã để gemini sửa lại, cần làm tiếp phần chơi game
+WerewolfGameManager: có CurrentPhase, hàm OnPhaseChanged, 
+ChangePhase (chuyển currenPhase sang newPhase)
+và UpdateUIByPhase (cần phát triển thêm)
+NullReferenceException: Object reference not set to an instance of an object
+RoleCardDisplay.Start () (at Assets/Script/UI/RoleCardDisplay.cs:19)
+
+Điểm đến là quét mã QR và cho người chơi trực tiếp trên trang web.

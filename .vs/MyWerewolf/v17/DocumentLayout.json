@@ -1,0 +1,203 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\UnityProject\\MyWerewolf\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{5D0332AD-E080-A9BA-0CD7-2AD700C4079D}|Assembly-CSharp.csproj|c:\\unityproject\\mywerewolf\\assets\\script\\4 hour working\\playerinfo.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{5D0332AD-E080-A9BA-0CD7-2AD700C4079D}|Assembly-CSharp.csproj|solutionrelative:assets\\script\\4 hour working\\playerinfo.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{5D0332AD-E080-A9BA-0CD7-2AD700C4079D}|Assembly-CSharp.csproj|C:\\UnityProject\\MyWerewolf\\assets\\script\\4 hour working\\gamemanager.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{5D0332AD-E080-A9BA-0CD7-2AD700C4079D}|Assembly-CSharp.csproj|solutionrelative:assets\\script\\4 hour working\\gamemanager.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{5D0332AD-E080-A9BA-0CD7-2AD700C4079D}|Assembly-CSharp.csproj|C:\\UnityProject\\MyWerewolf\\assets\\script\\core\\baserole.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{5D0332AD-E080-A9BA-0CD7-2AD700C4079D}|Assembly-CSharp.csproj|solutionrelative:assets\\script\\core\\baserole.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{C55BCCA3-9617-1FC6-9981-DEE104636636}|PhotonUnityNetworking.csproj|C:\\UnityProject\\MyWerewolf\\assets\\photon\\photonunitynetworking\\code\\photonnetworkpart.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{C55BCCA3-9617-1FC6-9981-DEE104636636}|PhotonUnityNetworking.csproj|solutionrelative:assets\\photon\\photonunitynetworking\\code\\photonnetworkpart.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{C55BCCA3-9617-1FC6-9981-DEE104636636}|PhotonUnityNetworking.csproj|C:\\UnityProject\\MyWerewolf\\assets\\photon\\photonunitynetworking\\code\\views\\photontransformview.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{C55BCCA3-9617-1FC6-9981-DEE104636636}|PhotonUnityNetworking.csproj|solutionrelative:assets\\photon\\photonunitynetworking\\code\\views\\photontransformview.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{5D0332AD-E080-A9BA-0CD7-2AD700C4079D}|Assembly-CSharp.csproj|C:\\UnityProject\\MyWerewolf\\assets\\script\\4 hour working\\3rth\\connect.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{5D0332AD-E080-A9BA-0CD7-2AD700C4079D}|Assembly-CSharp.csproj|solutionrelative:assets\\script\\4 hour working\\3rth\\connect.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{5D0332AD-E080-A9BA-0CD7-2AD700C4079D}|Assembly-CSharp.csproj|C:\\UnityProject\\MyWerewolf\\assets\\script\\core\\baserolefactory.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{5D0332AD-E080-A9BA-0CD7-2AD700C4079D}|Assembly-CSharp.csproj|solutionrelative:assets\\script\\core\\baserolefactory.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{5D0332AD-E080-A9BA-0CD7-2AD700C4079D}|Assembly-CSharp.csproj|C:\\UnityProject\\MyWerewolf\\assets\\script\\ui\\uivotingpanel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{5D0332AD-E080-A9BA-0CD7-2AD700C4079D}|Assembly-CSharp.csproj|solutionrelative:assets\\script\\ui\\uivotingpanel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{5D0332AD-E080-A9BA-0CD7-2AD700C4079D}|Assembly-CSharp.csproj|C:\\UnityProject\\MyWerewolf\\assets\\script\\4 hour working\\playernameinput.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{5D0332AD-E080-A9BA-0CD7-2AD700C4079D}|Assembly-CSharp.csproj|solutionrelative:assets\\script\\4 hour working\\playernameinput.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\UnityProject\\MyWerewolf\\Assets\\Script\\4 hour working\\3rth\\Laucher.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Assets\\Script\\4 hour working\\3rth\\Laucher.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\UnityProject\\MyWerewolf\\Assets\\Script\\Not Working\\FirebaseCheck.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Assets\\Script\\Not Working\\FirebaseCheck.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 6,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "GameManager.cs",
+              "DocumentMoniker": "C:\\UnityProject\\MyWerewolf\\Assets\\Script\\4 hour working\\GameManager.cs",
+              "RelativeDocumentMoniker": "Assets\\Script\\4 hour working\\GameManager.cs",
+              "ToolTip": "C:\\UnityProject\\MyWerewolf\\Assets\\Script\\4 hour working\\GameManager.cs",
+              "RelativeToolTip": "Assets\\Script\\4 hour working\\GameManager.cs",
+              "ViewState": "AgIAADEAAAAAAAAAAAAawDYAAAAoAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-19T03:15:18.301Z",
+              "IsPinned": true,
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "BaseRole.cs",
+              "DocumentMoniker": "C:\\UnityProject\\MyWerewolf\\Assets\\Script\\Core\\BaseRole.cs",
+              "RelativeDocumentMoniker": "Assets\\Script\\Core\\BaseRole.cs",
+              "ToolTip": "C:\\UnityProject\\MyWerewolf\\Assets\\Script\\Core\\BaseRole.cs",
+              "RelativeToolTip": "Assets\\Script\\Core\\BaseRole.cs",
+              "ViewState": "AgIAAAgAAAAAAAAAAAAAwBAAAAAgAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-21T17:41:36.277Z",
+              "IsPinned": true,
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{aa2115a1-9712-457b-9047-dbb71ca2cdd2}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "Connect.cs",
+              "DocumentMoniker": "C:\\UnityProject\\MyWerewolf\\Assets\\Script\\4 hour working\\3rth\\Connect.cs",
+              "RelativeDocumentMoniker": "Assets\\Script\\4 hour working\\3rth\\Connect.cs",
+              "ToolTip": "C:\\UnityProject\\MyWerewolf\\Assets\\Script\\4 hour working\\3rth\\Connect.cs",
+              "RelativeToolTip": "Assets\\Script\\4 hour working\\3rth\\Connect.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA0AAAArAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-07-07T02:12:32.177Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "PhotonTransformView.cs",
+              "DocumentMoniker": "C:\\UnityProject\\MyWerewolf\\Assets\\Photon\\PhotonUnityNetworking\\Code\\Views\\PhotonTransformView.cs",
+              "RelativeDocumentMoniker": "Assets\\Photon\\PhotonUnityNetworking\\Code\\Views\\PhotonTransformView.cs",
+              "ToolTip": "C:\\UnityProject\\MyWerewolf\\Assets\\Photon\\PhotonUnityNetworking\\Code\\Views\\PhotonTransformView.cs",
+              "RelativeToolTip": "Assets\\Photon\\PhotonUnityNetworking\\Code\\Views\\PhotonTransformView.cs",
+              "ViewState": "AgIAADQAAAAAAAAAAAAqwDwAAAAoAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-07-07T02:12:26.198Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "PhotonNetworkPart.cs",
+              "DocumentMoniker": "C:\\UnityProject\\MyWerewolf\\Assets\\Photon\\PhotonUnityNetworking\\Code\\PhotonNetworkPart.cs",
+              "RelativeDocumentMoniker": "Assets\\Photon\\PhotonUnityNetworking\\Code\\PhotonNetworkPart.cs",
+              "ToolTip": "C:\\UnityProject\\MyWerewolf\\Assets\\Photon\\PhotonUnityNetworking\\Code\\PhotonNetworkPart.cs",
+              "RelativeToolTip": "Assets\\Photon\\PhotonUnityNetworking\\Code\\PhotonNetworkPart.cs",
+              "ViewState": "AgIAAHMCAAAAAAAAAAAmwIACAADIAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-07-07T02:03:18.911Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "PlayerInfo.cs",
+              "DocumentMoniker": "C:\\UnityProject\\MyWerewolf\\Assets\\Script\\4 hour working\\PlayerInfo.cs",
+              "RelativeDocumentMoniker": "Assets\\Script\\4 hour working\\PlayerInfo.cs",
+              "ToolTip": "C:\\UnityProject\\MyWerewolf\\Assets\\Script\\4 hour working\\PlayerInfo.cs",
+              "RelativeToolTip": "Assets\\Script\\4 hour working\\PlayerInfo.cs",
+              "ViewState": "AgIAAE8AAAAAAAAAAAAkwEEAAABIAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-16T19:28:19.847Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "BaseRoleFactory.cs",
+              "DocumentMoniker": "C:\\UnityProject\\MyWerewolf\\Assets\\Script\\Core\\BaseRoleFactory.cs",
+              "RelativeDocumentMoniker": "Assets\\Script\\Core\\BaseRoleFactory.cs",
+              "ToolTip": "C:\\UnityProject\\MyWerewolf\\Assets\\Script\\Core\\BaseRoleFactory.cs",
+              "RelativeToolTip": "Assets\\Script\\Core\\BaseRoleFactory.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-07-05T06:41:11.809Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "Laucher.cs",
+              "DocumentMoniker": "C:\\UnityProject\\MyWerewolf\\Assets\\Script\\4 hour working\\3rth\\Laucher.cs",
+              "RelativeDocumentMoniker": "Assets\\Script\\4 hour working\\3rth\\Laucher.cs",
+              "ToolTip": "C:\\UnityProject\\MyWerewolf\\Assets\\Script\\4 hour working\\3rth\\Laucher.cs",
+              "RelativeToolTip": "Assets\\Script\\4 hour working\\3rth\\Laucher.cs",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-16T18:42:01.551Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "PlayerNameInput.cs",
+              "DocumentMoniker": "C:\\UnityProject\\MyWerewolf\\Assets\\Script\\4 hour working\\PlayerNameInput.cs",
+              "RelativeDocumentMoniker": "Assets\\Script\\4 hour working\\PlayerNameInput.cs",
+              "ToolTip": "C:\\UnityProject\\MyWerewolf\\Assets\\Script\\4 hour working\\PlayerNameInput.cs",
+              "RelativeToolTip": "Assets\\Script\\4 hour working\\PlayerNameInput.cs",
+              "ViewState": "AgIAAAMAAAAAAAAAAAAAABIAAABCAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-16T18:58:14.664Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "UIVotingPanel.cs",
+              "DocumentMoniker": "C:\\UnityProject\\MyWerewolf\\Assets\\Script\\UI\\UIVotingPanel.cs",
+              "RelativeDocumentMoniker": "Assets\\Script\\UI\\UIVotingPanel.cs",
+              "ToolTip": "C:\\UnityProject\\MyWerewolf\\Assets\\Script\\UI\\UIVotingPanel.cs",
+              "RelativeToolTip": "Assets\\Script\\UI\\UIVotingPanel.cs",
+              "ViewState": "AgIAACoAAAAAAAAAAAAYwDIAAAA9AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-21T17:39:05.429Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 10,
+              "Title": "FirebaseCheck.cs",
+              "DocumentMoniker": "C:\\UnityProject\\MyWerewolf\\Assets\\Script\\Not Working\\FirebaseCheck.cs",
+              "RelativeDocumentMoniker": "Assets\\Script\\Not Working\\FirebaseCheck.cs",
+              "ToolTip": "C:\\UnityProject\\MyWerewolf\\Assets\\Script\\Not Working\\FirebaseCheck.cs",
+              "RelativeToolTip": "Assets\\Script\\Not Working\\FirebaseCheck.cs",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-18T02:06:21.6Z"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "166903838351",
+    "firebase_url": "https://werewolfgame4player-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "werewolfgame4player",
+    "storage_bucket": "werewolfgame4player.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:166903838351:android:3b77bbf272916b86f522fa",
+        "android_client_info": {
+          "package_name": "unity.werewolf.game"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBbmq5rE9jiUWj-k2sh_tctxaCYBAVdP8Q"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

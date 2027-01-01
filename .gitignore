@@ -1,0 +1,30 @@
+﻿# Default ignored files
+/shelf/
+/workspace.xml
+# Rider ignored files
+/modules.xml
+/.idea.O_MyWerewolf - Original.iml
+/contentModel.xml
+/projectSettingsUpdater.xml
+# Ignored default folder with query files
+/queries/
+# Datasource local storage ignored files
+/dataSources/
+/dataSources.local.xml
+# Editor-based HTTP Client requests
+/httpRequests/
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+
+# Firebase installers
+/Assets/firebase_unity_sdk/
+/Assets/firebase_unity_sdk.meta
+
+# Firebase editor libraries for macOS / Linux
+/Assets/Firebase/Plugins/x86_64/*.bundle*
+/Assets/Firebase/Plugins/x86_64/*.so*
