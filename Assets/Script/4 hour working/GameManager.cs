@@ -14,11 +14,12 @@ public struct PlayerSlot : INetworkStruct
     public int Target;          // mục tiêu đang chọn, -1 là không chọn ai
 }
 
-public enum WitchAction
+public enum Ability
 {
-    Skip,
-    Heal,
-    Poison,
+    WitchHeal,
+    WitchPoison,
+    WitchDone,
+    AlphaToggleConvert,
 }
 
 /// <summary>
@@ -42,7 +43,20 @@ public class GameManager : NetworkBehaviour
 
     // Kết quả ban đêm
     [Networked] public int WolfVictim { get; set; }
+    [Networked] public int TurnedPlayer { get; set; }        // người vừa hóa Sói đêm nay
+    [Networked] public int LastGuarded { get; set; }
+    // Kết quả soi được chốt lúc soi, vì vai có thể đổi ngay trong đêm đó
     [Networked] public int SeerTarget { get; set; }
+    [Networked] public NetworkBool SeerSawWolf { get; set; }
+    [Networked] public int AuraTarget { get; set; }
+    [Networked] public NetworkBool AuraSawSpecial { get; set; }
+    [Networked] public int DetectiveTarget { get; set; }
+    [Networked] public NetworkBool DetectiveSawWolf { get; set; }
+    [Networked] public NetworkBool DetectiveUsed { get; set; }
+    [Networked] public NetworkBool WolfLynched { get; set; }  // ban ngày vừa rồi có Sói bị treo cổ
+    [Networked] public NetworkBool AlphaConverting { get; set; }
+    [Networked] public NetworkBool AlphaUsed { get; set; }
+    [Networked] private NetworkBool HasWitch { get; set; }
     [Networked] public NetworkBool WitchSaved { get; set; }
     [Networked] public int WitchPoisonTarget { get; set; }
     [Networked] public NetworkBool HealUsed { get; set; }
@@ -53,6 +67,7 @@ public class GameManager : NetworkBehaviour
     [Networked] public int DeadByPoison { get; set; }
     [Networked] public int Lynched { get; set; }
     [Networked] public Role Winner { get; set; }
+    [Networked] public NetworkBool TannerWon { get; set; }
 
     public float roleRevealDuration = 8f;
     public float nightDuration = 30f;
@@ -133,6 +148,33 @@ public class GameManager : NetworkBehaviour
         }
     }
 
+    /// <summary>Đêm đầu Sói chỉ nhận mặt nhau, chưa cắn ai.</summary>
+    public bool WolvesHunt => NightNumber > 1;
+
+    /// <summary>Sói đầu đàn được biến con mồi thành Sói, một lần mỗi ván, vào đêm ngay sau khi có Sói bị treo cổ.</summary>
+    public bool AlphaCanConvert => currentPhase == GamePhase.Night && WolvesHunt && WolfLynched && !AlphaUsed;
+
+    /// <summary>Người này có được chọn mục tiêu kia trong lượt hiện tại không.</summary>
+    public bool CanChoose(PlayerSlot actor, int targetId)
+    {
+        if (!actor.Alive || targetId == actor.Id || !TryGetSlot(targetId, out PlayerSlot target) || !target.Alive)
+            return false;
+
+        if (currentPhase == GamePhase.Voting) return true;
+        if (currentPhase != GamePhase.Night) return false;
+
+        switch (actor.Role)
+        {
+            case Role.Werewolf:
+            case Role.AlphaWolf: return WolvesHunt && !WerewolfRules.IsWolf(target.Role);
+            case Role.Guardian: return WolvesHunt && targetId != LastGuarded;
+            case Role.Seer:
+            case Role.AuraSeer: return !actor.Acted;
+            case Role.Detective: return !actor.Acted && !DetectiveUsed;
+            default: return false;
+        }
+    }
+
     private int FindSlot(int id)
     {
         if (Object == null || !Object.IsValid) return -1;
@@ -171,6 +213,7 @@ public class GameManager : NetworkBehaviour
         }
 
         SlotCount = i;
+        HasWitch = roles.Contains(Role.Witch);
         EnterPhase(GamePhase.RoleReveal, roleRevealDuration);
     }
 
@@ -206,7 +249,12 @@ public class GameManager : NetworkBehaviour
         NightNumber = 0;
         HealUsed = false;
         PoisonUsed = false;
+        DetectiveUsed = false;
+        AlphaUsed = false;
+        WolfLynched = false;
+        LastGuarded = WerewolfRules.NoTarget;
         Winner = Role.None;
+        TannerWon = false;
         ClearNight();
         ClearAnnouncements();
     }
@@ -214,7 +262,11 @@ public class GameManager : NetworkBehaviour
     private void ClearNight()
     {
         WolfVictim = WerewolfRules.NoTarget;
+        TurnedPlayer = WerewolfRules.NoTarget;
         SeerTarget = WerewolfRules.NoTarget;
+        AuraTarget = WerewolfRules.NoTarget;
+        DetectiveTarget = WerewolfRules.NoTarget;
+        AlphaConverting = false;
         WitchPoisonTarget = WerewolfRules.NoTarget;
         WitchSaved = false;
     }
@@ -230,11 +282,10 @@ public class GameManager : NetworkBehaviour
 
     #region Lựa chọn của người chơi
 
-    /// <summary>Sói chọn con mồi, tiên tri soi, cả làng vote, hoặc báo sẵn sàng vote ban ngày.</summary>
+    /// <summary>Chọn mục tiêu ban đêm, vote ban ngày, hoặc báo sẵn sàng vote (không có mục tiêu).</summary>
     public void Choose(int targetId) => RpcChoose(targetId);
 
-    public void UseWitchAction(WitchAction action, int targetId = WerewolfRules.NoTarget) =>
-        RpcWitchAction(action, targetId);
+    public void UseAbility(Ability ability, int targetId = WerewolfRules.NoTarget) => RpcUseAbility(ability, targetId);
 
     [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
     private void RpcChoose(int targetId, RpcInfo info = default)
@@ -243,9 +294,9 @@ public class GameManager : NetworkBehaviour
     }
 
     [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
-    private void RpcWitchAction(WitchAction action, int targetId, RpcInfo info = default)
+    private void RpcUseAbility(Ability ability, int targetId, RpcInfo info = default)
     {
-        ApplyWitchAction(SenderId(info), action, targetId);
+        ApplyAbility(SenderId(info), ability, targetId);
     }
 
     private int SenderId(RpcInfo info) => info.Source.IsRealPlayer ? info.Source.PlayerId : LocalId;
@@ -256,58 +307,92 @@ public class GameManager : NetworkBehaviour
         if (index < 0) return;
 
         PlayerSlot actor = Slots.Get(index);
-        if (!actor.Alive) return;
-
         bool skip = targetId == WerewolfRules.NoTarget;
-        if (!skip && (targetId == actorId || !IsAlive(targetId))) return;
+        if (skip ? !CanSkip(actor) : !CanChoose(actor, targetId)) return;
 
-        switch (currentPhase)
-        {
-            case GamePhase.Night when actor.Role == Role.Werewolf:
-                if (!skip && TryGetSlot(targetId, out PlayerSlot prey) && prey.Role == Role.Werewolf) return;
-                break;
-            case GamePhase.Night when actor.Role == Role.Seer:
-                if (actor.Acted) return;   // mỗi đêm chỉ soi một người
-                SeerTarget = targetId;
-                break;
-            case GamePhase.Day:
-                if (!skip) return;         // ban ngày chỉ có nút sẵn sàng
-                break;
-            case GamePhase.Voting:
-                break;
-            default:
-                return;
-        }
+        if (!skip && currentPhase == GamePhase.Night) Investigate(actor.Role, targetId);
 
         actor.Target = targetId;
         actor.Acted = true;
         Slots.Set(index, actor);
     }
 
-    private void ApplyWitchAction(int actorId, WitchAction action, int targetId)
+    private bool CanSkip(PlayerSlot actor)
+    {
+        if (!actor.Alive) return false;
+        return currentPhase == GamePhase.Day || currentPhase == GamePhase.Voting
+            || currentPhase == GamePhase.Night && actor.Role == Role.Detective && !actor.Acted;
+    }
+
+    private void Investigate(Role role, int targetId)
+    {
+        TryGetSlot(targetId, out PlayerSlot target);
+        switch (role)
+        {
+            case Role.Seer:
+                SeerTarget = targetId;
+                SeerSawWolf = WerewolfRules.IsWolf(target.Role);
+                break;
+            case Role.AuraSeer:
+                AuraTarget = targetId;
+                AuraSawSpecial = WerewolfRules.HasAura(target.Role);
+                break;
+            case Role.Detective:
+                DetectiveTarget = targetId;
+                DetectiveSawWolf = WerewolfRules.IsWolf(target.Role)
+                    || WerewolfRules.IsWolf(AliveNeighbour(targetId, 1).Role)
+                    || WerewolfRules.IsWolf(AliveNeighbour(targetId, -1).Role);
+                DetectiveUsed = true;
+                break;
+        }
+    }
+
+    /// <summary>Người còn sống ngồi kế bên, coi danh sách người chơi như một vòng tròn.</summary>
+    private PlayerSlot AliveNeighbour(int id, int step)
+    {
+        int index = FindSlot(id);
+        PlayerSlot slot;
+        do
+        {
+            index = (index + step + SlotCount) % SlotCount;
+            slot = Slots.Get(index);
+        } while (!slot.Alive);
+        return slot;
+    }
+
+    private void ApplyAbility(int actorId, Ability ability, int targetId)
     {
         int index = FindSlot(actorId);
-        if (currentPhase != GamePhase.Witch || index < 0) return;
+        if (index < 0) return;
 
-        PlayerSlot witch = Slots.Get(index);
-        if (!witch.Alive || witch.Role != Role.Witch || witch.Acted) return;
+        PlayerSlot actor = Slots.Get(index);
+        if (!actor.Alive) return;
 
-        switch (action)
+        if (ability == Ability.AlphaToggleConvert)
         {
-            case WitchAction.Heal:
+            if (actor.Role == Role.AlphaWolf && AlphaCanConvert) AlphaConverting = !AlphaConverting;
+            return;
+        }
+
+        if (currentPhase != GamePhase.Witch || actor.Role != Role.Witch || actor.Acted) return;
+
+        switch (ability)
+        {
+            case Ability.WitchHeal:
                 if (HealUsed || WolfVictim == WerewolfRules.NoTarget) return;
                 HealUsed = true;
                 WitchSaved = true;
                 break;
-            case WitchAction.Poison:
-                if (PoisonUsed || NightNumber <= 1 || targetId == actorId || !IsAlive(targetId)) return;
+            case Ability.WitchPoison:
+                if (PoisonUsed || targetId == actorId || !IsAlive(targetId)) return;
                 PoisonUsed = true;
                 WitchPoisonTarget = targetId;
                 break;
+            case Ability.WitchDone:
+                actor.Acted = true;
+                Slots.Set(index, actor);
+                break;
         }
-
-        witch.Acted = true;
-        Slots.Set(index, witch);
     }
 
     #endregion
@@ -350,16 +435,14 @@ public class GameManager : NetworkBehaviour
                 break;
 
             case GamePhase.Night:
-                WolfVictim = WerewolfRules.ResolveWolfVotes(Votes(Role.Werewolf), rng);
-                // Lượt phù thủy luôn diễn ra, kể cả khi phù thủy đã chết, để không lộ vai
-                EnterPhase(GamePhase.Witch, witchDuration);
+                ResolveNightActions();
+                // Lượt phù thủy vẫn diễn ra khi phù thủy đã chết, để không lộ vai
+                if (HasWitch) EnterPhase(GamePhase.Witch, witchDuration);
+                else Dawn();
                 break;
 
             case GamePhase.Witch:
-                ClearAnnouncements();
-                if (!WitchSaved && Kill(WolfVictim)) DeadByWolf = WolfVictim;
-                if (Kill(WitchPoisonTarget)) DeadByPoison = WitchPoisonTarget;
-                if (!TryEndGame()) EnterPhase(GamePhase.Day, dayDuration);
+                Dawn();
                 break;
 
             case GamePhase.Day:
@@ -367,9 +450,17 @@ public class GameManager : NetworkBehaviour
                 break;
 
             case GamePhase.Voting:
-                int target = WerewolfRules.ResolveDayVotes(Votes(Role.None));
+                int target = WerewolfRules.ResolveDayVotes(Votes(_ => true), AliveCount());
                 ClearAnnouncements();
-                if (Kill(target)) Lynched = target;
+                WolfLynched = false;
+                if (Kill(target))
+                {
+                    Lynched = target;
+                    TryGetSlot(target, out PlayerSlot lynched);
+                    WolfLynched = WerewolfRules.IsWolf(lynched.Role);
+                    // Thằng ngố thắng riêng, các phe khác vẫn chơi tiếp
+                    if (lynched.Role == Role.Tanner) TannerWon = true;
+                }
                 if (!TryEndGame()) StartNight();
                 break;
         }
@@ -382,17 +473,65 @@ public class GameManager : NetworkBehaviour
         EnterPhase(GamePhase.Night, nightDuration);
     }
 
-    /// <summary>Phiếu của những người còn sống. Role.None nghĩa là lấy phiếu của mọi vai.</summary>
-    private List<int> Votes(Role onlyRole)
+    private void ResolveNightActions()
+    {
+        int prey = WolvesHunt ? WerewolfRules.ResolveWolfVotes(Votes(WerewolfRules.IsWolf)) : WerewolfRules.NoTarget;
+
+        List<int> guarded = Votes(role => role == Role.Guardian);
+        LastGuarded = guarded.Count > 0 ? guarded[0] : WerewolfRules.NoTarget;
+
+        if (!TryGetSlot(prey, out PlayerSlot victim) || prey == LastGuarded) return;
+
+        if (victim.Role == Role.Cursed)
+        {
+            TurnIntoWolf(prey);
+        }
+        else if (AlphaConverting && AlphaCanConvert && Votes(role => role == Role.AlphaWolf).Count > 0)
+        {
+            AlphaUsed = true;
+            TurnIntoWolf(prey);
+        }
+        else
+        {
+            WolfVictim = prey;
+        }
+    }
+
+    private void TurnIntoWolf(int id)
+    {
+        int index = FindSlot(id);
+        PlayerSlot slot = Slots.Get(index);
+        slot.Role = Role.Werewolf;
+        Slots.Set(index, slot);
+        TurnedPlayer = id;
+    }
+
+    private void Dawn()
+    {
+        ClearAnnouncements();
+        if (!WitchSaved && Kill(WolfVictim)) DeadByWolf = WolfVictim;
+        if (Kill(WitchPoisonTarget)) DeadByPoison = WitchPoisonTarget;
+        if (!TryEndGame()) EnterPhase(GamePhase.Day, dayDuration);
+    }
+
+    /// <summary>Lựa chọn của những người còn sống có vai phù hợp.</summary>
+    private List<int> Votes(System.Predicate<Role> match)
     {
         var votes = new List<int>();
         for (int i = 0; i < SlotCount; i++)
         {
             PlayerSlot slot = Slots.Get(i);
-            if (slot.Alive && slot.Acted && (onlyRole == Role.None || slot.Role == onlyRole))
-                votes.Add(slot.Target);
+            if (slot.Alive && slot.Acted && match(slot.Role)) votes.Add(slot.Target);
         }
         return votes;
+    }
+
+    private int AliveCount()
+    {
+        int alive = 0;
+        for (int i = 0; i < SlotCount; i++)
+            if (Slots.Get(i).Alive) alive++;
+        return alive;
     }
 
     private bool Kill(int id)
@@ -436,6 +575,10 @@ public class GameManager : NetworkBehaviour
             if (!slot.Acted) return false;
             anyoneNeeded = true;
         }
+
+        // Bầy sói chưa thống nhất thì chờ tới hết giờ
+        if (currentPhase == GamePhase.Night && WolvesHunt
+            && WerewolfRules.ResolveWolfVotes(Votes(WerewolfRules.IsWolf)) == WerewolfRules.NoTarget) return false;
         return anyoneNeeded;
     }
 
@@ -443,7 +586,10 @@ public class GameManager : NetworkBehaviour
     {
         switch (currentPhase)
         {
-            case GamePhase.Night: return role == Role.Werewolf || role == Role.Seer;
+            case GamePhase.Night:
+                if (WerewolfRules.IsWolf(role) || role == Role.Guardian) return WolvesHunt;
+                if (role == Role.Detective) return !DetectiveUsed || DetectiveTarget != WerewolfRules.NoTarget;
+                return role == Role.Seer || role == Role.AuraSeer;
             case GamePhase.Witch: return role == Role.Witch;
             case GamePhase.Day:
             case GamePhase.Voting: return true;
@@ -481,9 +627,14 @@ public class GameManager : NetworkBehaviour
         for (int i = 0; i < SlotCount; i++)
         {
             PlayerSlot bot = Slots.Get(i);
-            if (bot.Id < FirstBotId || !bot.Alive || bot.Acted || !NeedsToAct(bot.Role)) continue;
+            if (bot.Id < FirstBotId || !bot.Alive || !NeedsToAct(bot.Role)) continue;
 
-            if (currentPhase == GamePhase.Day)
+            bool wolfTurn = currentPhase == GamePhase.Night && WerewolfRules.IsWolf(bot.Role);
+            if (wolfTurn || currentPhase == GamePhase.Voting)
+                FollowOthers(bot, wolfTurn);
+            else if (bot.Acted)
+                continue;
+            else if (currentPhase == GamePhase.Day)
                 ApplyChoice(bot.Id, WerewolfRules.NoTarget);
             else if (currentPhase == GamePhase.Witch)
                 RunWitchBot(bot.Id);
@@ -492,10 +643,38 @@ public class GameManager : NetworkBehaviour
         }
     }
 
+    /// <summary>Bot sói và bot vote chờ người thật tới nửa lượt, rồi chọn theo họ hoặc theo bot đã chọn trước.</summary>
+    private void FollowOthers(PlayerSlot bot, bool wolvesOnly)
+    {
+        int humanPick = WerewolfRules.NoTarget, botPick = WerewolfRules.NoTarget;
+        bool waiting = false;
+        for (int i = 0; i < SlotCount; i++)
+        {
+            PlayerSlot other = Slots.Get(i);
+            if (!other.Alive || other.Id == bot.Id || wolvesOnly && !WerewolfRules.IsWolf(other.Role)) continue;
+            bool human = other.Id < FirstBotId;
+            if (human && !other.Acted) waiting = true;
+            if (!other.Acted || !CanChoose(bot, other.Target)) continue;
+            if (human) humanPick = other.Target;
+            else botPick = other.Target;
+        }
+
+        if (humanPick != WerewolfRules.NoTarget)
+        {
+            if (bot.Target != humanPick) ApplyChoice(bot.Id, humanPick);
+            return;
+        }
+        if (bot.Acted || waiting && TimeLeft > PhaseDuration / 2f) return;
+
+        if (bot.Role == Role.AlphaWolf && AlphaCanConvert && !AlphaConverting)
+            ApplyAbility(bot.Id, Ability.AlphaToggleConvert, WerewolfRules.NoTarget);
+        ApplyChoice(bot.Id, botPick != WerewolfRules.NoTarget ? botPick : RandomTarget(bot));
+    }
+
     private void RunWitchBot(int id)
     {
-        bool heal = !HealUsed && WolfVictim != WerewolfRules.NoTarget && rng.Next(2) == 0;
-        ApplyWitchAction(id, heal ? WitchAction.Heal : WitchAction.Skip, WerewolfRules.NoTarget);
+        if (rng.Next(2) == 0) ApplyAbility(id, Ability.WitchHeal, WerewolfRules.NoTarget);
+        ApplyAbility(id, Ability.WitchDone, WerewolfRules.NoTarget);
     }
 
     private int RandomTarget(PlayerSlot bot)
@@ -503,9 +682,8 @@ public class GameManager : NetworkBehaviour
         var targets = new List<int>();
         for (int i = 0; i < SlotCount; i++)
         {
-            PlayerSlot slot = Slots.Get(i);
-            bool packMate = currentPhase == GamePhase.Night && bot.Role == Role.Werewolf && slot.Role == Role.Werewolf;
-            if (slot.Alive && slot.Id != bot.Id && !packMate) targets.Add(slot.Id);
+            int id = Slots.Get(i).Id;
+            if (CanChoose(bot, id)) targets.Add(id);
         }
         return targets.Count == 0 ? WerewolfRules.NoTarget : targets[rng.Next(targets.Count)];
     }

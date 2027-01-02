@@ -11,7 +11,12 @@ public enum Role
     Hunter,
     Guardian,
     Cupid,
-    SerialKiller
+    SerialKiller,
+    Cursed,
+    Tanner,
+    AuraSeer,
+    Detective,
+    AlphaWolf,
 }
 
 public enum GamePhase
@@ -27,25 +32,38 @@ public enum GamePhase
 
 /// <summary>
 /// Luật chơi thuần C#, không phụ thuộc Unity hay Fusion nên có thể test riêng.
+/// Dựa theo board game Ultimate Werewolf (Bézier Games).
 /// </summary>
 public static class WerewolfRules
 {
     public const int NoTarget = -1;
-    public const int MinPlayers = 4;
+    public const int MinPlayers = 5;
 
-    /// <summary>Danh sách vai (chưa xáo) cho số người chơi: 1 sói tới 6 người, 2 sói tới 10 người, sau đó 3 sói.</summary>
+    /// <summary>
+    /// Danh sách vai (chưa xáo) cho số người chơi. 1 sói tới 8 người, 2 sói tới 11 người, sau đó 3 sói.
+    /// Các vai đặc biệt được thêm dần để hai phe không lệch nhau quá.
+    /// </summary>
     public static List<Role> BuildRoles(int playerCount)
     {
         if (playerCount < MinPlayers)
             throw new ArgumentOutOfRangeException(nameof(playerCount));
 
-        int wolves = playerCount <= 6 ? 1 : playerCount <= 10 ? 2 : 3;
+        var roles = new List<Role> { Role.Werewolf, Role.Seer, Role.Cursed };
+        if (playerCount >= 6) { roles.Add(Role.Witch); roles.Add(Role.Tanner); }
+        if (playerCount >= 8) roles.Add(Role.Guardian);
+        // Sói đầu đàn chỉ dùng được khả năng khi đồng bọn bị treo cổ, nên cần ít nhất 2 sói
+        if (playerCount >= 9) { roles.Add(Role.AlphaWolf); roles.Add(Role.AuraSeer); }
+        if (playerCount >= 10) roles.Add(Role.Detective);
+        if (playerCount >= 12) roles.Add(Role.Werewolf);
 
-        var roles = new List<Role> { Role.Seer, Role.Witch };
-        for (int i = 0; i < wolves; i++) roles.Add(Role.Werewolf);
         while (roles.Count < playerCount) roles.Add(Role.Villager);
         return roles;
     }
+
+    public static bool IsWolf(Role role) => role == Role.Werewolf || role == Role.AlphaWolf;
+
+    /// <summary>Thầy bói (Aura Seer) chỉ nhận ra người có vai khác Dân làng thường và Ma sói thường.</summary>
+    public static bool HasAura(Role role) => role != Role.Villager && role != Role.Werewolf;
 
     public static void Shuffle<T>(IList<T> list, Random rng)
     {
@@ -56,18 +74,31 @@ public static class WerewolfRules
         }
     }
 
-    /// <summary>Phiếu của sói. Hòa phiếu thì chọn ngẫu nhiên trong các mục tiêu cao phiếu nhất.</summary>
-    public static int ResolveWolfVotes(IEnumerable<int> votes, Random rng)
+    /// <summary>Cả bầy phải chọn cùng một người, nếu không thì đêm đó không ai bị cắn.</summary>
+    public static int ResolveWolfVotes(IEnumerable<int> votes)
     {
-        List<int> top = TopTargets(votes);
-        return top.Count == 0 ? NoTarget : top[rng.Next(top.Count)];
+        int target = NoTarget;
+        foreach (int vote in votes)
+        {
+            if (vote == NoTarget) continue;
+            if (target != NoTarget && vote != target) return NoTarget;
+            target = vote;
+        }
+        return target;
     }
 
-    /// <summary>Phiếu ban ngày. Hòa phiếu hoặc không ai vote thì không ai bị treo cổ.</summary>
-    public static int ResolveDayVotes(IEnumerable<int> votes)
+    /// <summary>Chỉ treo cổ khi hơn một nửa số người còn sống cùng chọn một người.</summary>
+    public static int ResolveDayVotes(IEnumerable<int> votes, int aliveCount)
     {
-        List<int> top = TopTargets(votes);
-        return top.Count == 1 ? top[0] : NoTarget;
+        var count = new Dictionary<int, int>();
+        foreach (int target in votes)
+        {
+            if (target == NoTarget) continue;
+            count.TryGetValue(target, out int c);
+            count[target] = ++c;
+            if (c * 2 > aliveCount) return target;
+        }
+        return NoTarget;
     }
 
     /// <summary>Trả về phe thắng, hoặc Role.None nếu ván chưa kết thúc.</summary>
@@ -76,7 +107,7 @@ public static class WerewolfRules
         int wolves = 0, villagers = 0, loners = 0;
         foreach (Role role in aliveRoles)
         {
-            if (role == Role.Werewolf) wolves++;
+            if (IsWolf(role)) wolves++;
             else if (role == Role.SerialKiller) loners++;
             else villagers++;
         }
@@ -85,23 +116,5 @@ public static class WerewolfRules
         if (wolves > 0 && wolves >= villagers + loners) return Role.Werewolf;
         if (wolves == 0 && loners == 0) return Role.Villager;
         return Role.None;
-    }
-
-    private static List<int> TopTargets(IEnumerable<int> votes)
-    {
-        var count = new Dictionary<int, int>();
-        int max = 0;
-        foreach (int target in votes)
-        {
-            if (target == NoTarget) continue;
-            count.TryGetValue(target, out int c);
-            count[target] = ++c;
-            if (c > max) max = c;
-        }
-
-        var top = new List<int>();
-        foreach (var pair in count)
-            if (pair.Value == max) top.Add(pair.Key);
-        return top;
     }
 }

@@ -126,7 +126,7 @@ public class GameUI : MonoBehaviour
                     return $"Cần ít nhất {WerewolfRules.MinPlayers} người để bắt đầu.";
                 return game.HasStateAuthority ? "Đủ người rồi, bấm Start để chia bài." : "Chờ chủ phòng bắt đầu.";
             case GamePhase.Ended:
-                return VoteResult() + "Vai của mọi người đã được lật.";
+                return VoteResult() + (game.TannerWon ? "Thằng ngố cũng thắng vì đã bị treo cổ." : "Vai của mọi người đã được lật.");
         }
 
         if (!inGame) return "Ván đang diễn ra, bạn xem trước nhé. Ván sau sẽ có bạn.";
@@ -140,16 +140,15 @@ public class GameUI : MonoBehaviour
         {
             case GamePhase.RoleReveal:
                 return "Nhớ vai của bạn và đừng để lộ.";
-            case GamePhase.Night when me.Role == Role.Werewolf:
-                return news + "Chọn một người để cắn.";
-            case GamePhase.Night when me.Role == Role.Seer:
-                return news + (me.Acted ? SeerResult() : "Chọn một người để soi vai.");
+            case GamePhase.Night:
+                return news + NightPrompt(me);
             case GamePhase.Witch when me.Role == Role.Witch:
                 return WitchText(me);
             case GamePhase.Day:
-                return news + (me.Role == Role.Seer ? SeerResult() : "Cùng bàn xem ai là Sói.");
+                if (game.TurnedPlayer == me.Id) return news + "Bạn đã bị cắn và hóa thành Sói!";
+                return news + (InvestigationResult(me) ?? "Cùng bàn xem ai là Sói.");
             case GamePhase.Voting:
-                return me.Acted ? "Đã vote. Bạn vẫn đổi được khi chưa hết giờ." : "Chọn người bạn muốn treo cổ.";
+                return me.Acted ? "Đã vote. Bạn vẫn đổi được khi chưa hết giờ." : "Chọn người cần treo cổ. Phải có hơn nửa làng đồng ý.";
             default:
                 return news + "Đêm xuống, cả làng đi ngủ.";
         }
@@ -157,11 +156,35 @@ public class GameUI : MonoBehaviour
 
     private string NightResult()
     {
-        string wolf = NameOf(game.DeadByWolf);
-        string poison = NameOf(game.DeadByPoison);
+        string wolf = NameWithRole(game.DeadByWolf);
+        string poison = NameWithRole(game.DeadByPoison);
         if (wolf == null && poison == null) return "Đêm qua không ai chết.\n";
         string names = wolf == null ? poison : poison == null ? wolf : wolf + " và " + poison;
         return $"Đêm qua {names} đã chết.\n";
+    }
+
+    private string NightPrompt(PlayerSlot me)
+    {
+        if (WerewolfRules.IsWolf(me.Role))
+        {
+            if (!game.WolvesHunt) return "Đêm đầu Sói chỉ nhận mặt nhau, chưa cắn ai.";
+            if (me.Role == Role.AlphaWolf && game.AlphaCanConvert)
+                return game.AlphaConverting ? "Con mồi đêm nay sẽ hóa Sói. Chọn một người." : "Bạn có thể biến con mồi đêm nay thành Sói.";
+            return "Chọn một người để cắn. Cả bầy phải chọn giống nhau.";
+        }
+
+        switch (me.Role)
+        {
+            case Role.Guardian when game.WolvesHunt:
+                return me.Acted ? "Đã che chở. Bạn vẫn đổi được khi chưa hết giờ." : "Chọn một người để che chở, không lặp lại người đêm trước.";
+            case Role.Seer when !me.Acted:
+                return "Chọn một người để soi có phải Sói không.";
+            case Role.AuraSeer when !me.Acted:
+                return "Chọn một người để xem có vai đặc biệt không.";
+            case Role.Detective when !me.Acted && !game.DetectiveUsed:
+                return "Chọn một người để điều tra cùng hai người ngồi cạnh. Cả ván chỉ dùng một lần.";
+        }
+        return InvestigationResult(me) ?? "Đêm xuống, cả làng đi ngủ.";
     }
 
     private string VoteResult()
@@ -169,23 +192,36 @@ public class GameUI : MonoBehaviour
         // Ván có thể kết thúc sau ban đêm, khi đó báo người chết trong đêm
         if (game.DeadByWolf != WerewolfRules.NoTarget || game.DeadByPoison != WerewolfRules.NoTarget)
             return NightResult();
-        if (game.Lynched != WerewolfRules.NoTarget) return $"{NameOf(game.Lynched)} đã bị treo cổ.\n";
+        if (game.Lynched != WerewolfRules.NoTarget) return $"{NameWithRole(game.Lynched)} đã bị treo cổ.\n";
         return game.currentPhase == GamePhase.Night && game.NightNumber > 1 ? "Không ai bị treo cổ.\n" : "";
     }
 
-    private string SeerResult()
+    private string InvestigationResult(PlayerSlot me)
     {
-        return game.TryGetSlot(game.SeerTarget, out PlayerSlot seen)
-            ? $"Bạn đã soi {seen.Name}: {RoleName(seen.Role)}."
-            : "Đêm qua bạn không soi ai.";
+        string name;
+        switch (me.Role)
+        {
+            case Role.Seer:
+                name = NameOf(game.SeerTarget);
+                return name == null ? null : name + (game.SeerSawWolf ? " LÀ Sói." : " không phải Sói.");
+            case Role.AuraSeer:
+                name = NameOf(game.AuraTarget);
+                return name == null ? null : name + (game.AuraSawSpecial ? " có vai đặc biệt." : " là Dân làng hoặc Ma sói thường.");
+            case Role.Detective:
+                name = NameOf(game.DetectiveTarget);
+                return name == null ? null : (game.DetectiveSawWolf ? "Có Sói" : "Không có Sói") + $" trong nhóm {name} và hai người ngồi cạnh.";
+            default:
+                return null;
+        }
     }
 
     private string WitchText(PlayerSlot me)
     {
         if (me.Acted) return "Bạn đã xong lượt.";
         if (pickingPoison) return "Chọn người để đầu độc.";
+        if (game.WitchSaved) return "Bạn đã cứu người bị cắn.";
         string victim = NameOf(game.WolfVictim);
-        if (victim == null) return "Đêm nay Sói không cắn ai.";
+        if (victim == null) return "Đêm nay không ai bị Sói cắn chết.";
         return game.HealUsed ? "Đêm nay có người bị cắn. Bạn đã hết thuốc cứu." : $"{victim} bị Sói cắn. Bạn cứu không?";
     }
 
@@ -252,8 +288,8 @@ public class GameUI : MonoBehaviour
         if (slot.Id == game.LocalId) text += " (bạn)";
         if (!slot.Alive) text += "\nĐã chết";
 
-        bool packMate = inGame && me.Role == Role.Werewolf && slot.Role == Role.Werewolf && slot.Id != me.Id;
-        if (game.currentPhase == GamePhase.Ended || packMate) text += "\n" + RoleName(slot.Role);
+        bool packMate = inGame && WerewolfRules.IsWolf(me.Role) && WerewolfRules.IsWolf(slot.Role) && slot.Id != me.Id;
+        if (game.currentPhase == GamePhase.Ended || packMate || !slot.Alive) text += "\n" + RoleName(slot.Role);
 
         int votes = VisibleVotes(inGame, me, slot.Id);
         if (votes > 0) text += $"\n{votes} phiếu";
@@ -264,14 +300,14 @@ public class GameUI : MonoBehaviour
     private int VisibleVotes(bool inGame, PlayerSlot me, int targetId)
     {
         bool day = game.currentPhase == GamePhase.Voting;
-        bool pack = game.currentPhase == GamePhase.Night && inGame && me.Role == Role.Werewolf;
+        bool pack = game.currentPhase == GamePhase.Night && inGame && WerewolfRules.IsWolf(me.Role);
         if (!day && !pack) return 0;
 
         int votes = 0;
         for (int i = 0; i < game.SlotCount; i++)
         {
             PlayerSlot voter = game.GetSlot(i);
-            if (voter.Alive && voter.Acted && voter.Target == targetId && (day || voter.Role == Role.Werewolf)) votes++;
+            if (voter.Alive && voter.Acted && voter.Target == targetId && (day || WerewolfRules.IsWolf(voter.Role))) votes++;
         }
         return votes;
     }
@@ -283,18 +319,8 @@ public class GameUI : MonoBehaviour
 
     private bool CanPick(PlayerSlot me, PlayerSlot target)
     {
-        if (!me.Alive || !target.Alive || target.Id == me.Id) return false;
-        switch (game.currentPhase)
-        {
-            case GamePhase.Night:
-                return me.Role == Role.Werewolf ? target.Role != Role.Werewolf : me.Role == Role.Seer && !me.Acted;
-            case GamePhase.Witch:
-                return me.Role == Role.Witch && !me.Acted && pickingPoison;
-            case GamePhase.Voting:
-                return true;
-            default:
-                return false;
-        }
+        if (game.currentPhase != GamePhase.Witch) return game.CanChoose(me, target.Id);
+        return pickingPoison && me.Alive && me.Role == Role.Witch && !me.Acted && target.Alive && target.Id != me.Id;
     }
 
     private void OnTileClicked(Tile tile)
@@ -302,7 +328,11 @@ public class GameUI : MonoBehaviour
         if (!game.TryGetSlot(game.LocalId, out PlayerSlot me) || !game.TryGetSlot(tile.playerId, out PlayerSlot target)) return;
         if (!CanPick(me, target)) return;
 
-        if (game.currentPhase == GamePhase.Witch) game.UseWitchAction(WitchAction.Poison, target.Id);
+        if (game.currentPhase == GamePhase.Witch)
+        {
+            game.UseAbility(Ability.WitchPoison, target.Id);
+            pickingPoison = false;
+        }
         else game.Choose(target.Id);
         nextRefresh = 0f;
     }
@@ -327,6 +357,10 @@ public class GameUI : MonoBehaviour
             AddAction("Sẵn sàng vote", () => game.Choose(WerewolfRules.NoTarget));
         else if (game.currentPhase == GamePhase.Voting)
             AddAction("Bỏ phiếu trắng", () => game.Choose(WerewolfRules.NoTarget));
+        else if (me.Role == Role.AlphaWolf && game.AlphaCanConvert)
+            AddAction(game.AlphaConverting ? "Cắn bình thường" : "Hóa Sói con mồi", () => game.UseAbility(Ability.AlphaToggleConvert));
+        else if (game.currentPhase == GamePhase.Night && me.Role == Role.Detective && !game.DetectiveUsed)
+            AddAction("Để đêm khác", () => game.Choose(WerewolfRules.NoTarget));
         else if (game.currentPhase == GamePhase.Witch && me.Role == Role.Witch)
         {
             if (pickingPoison)
@@ -335,10 +369,10 @@ public class GameUI : MonoBehaviour
                 return;
             }
             if (!game.HealUsed && game.WolfVictim != WerewolfRules.NoTarget)
-                AddAction("Cứu", () => game.UseWitchAction(WitchAction.Heal));
-            if (!game.PoisonUsed && game.NightNumber > 1)
+                AddAction("Cứu", () => game.UseAbility(Ability.WitchHeal));
+            if (!game.PoisonUsed)
                 AddAction("Đầu độc", () => pickingPoison = true);
-            AddAction("Bỏ qua", () => game.UseWitchAction(WitchAction.Skip));
+            AddAction("Xong", () => game.UseAbility(Ability.WitchDone));
         }
     }
 
@@ -360,6 +394,10 @@ public class GameUI : MonoBehaviour
         button.onClick = onClick;
     }
 
+    /// <summary>Người chết được lật bài, nên thông báo kèm vai.</summary>
+    private string NameWithRole(int id) =>
+        game.TryGetSlot(id, out PlayerSlot slot) ? $"{slot.Name} ({RoleName(slot.Role)})" : null;
+
     private string NameOf(int id) => game.TryGetSlot(id, out PlayerSlot slot) ? slot.Name.ToString() : null;
 
     private static string RoleName(Role role)
@@ -370,6 +408,12 @@ public class GameUI : MonoBehaviour
             case Role.Werewolf: return "Ma sói";
             case Role.Seer: return "Tiên tri";
             case Role.Witch: return "Phù thủy";
+            case Role.AlphaWolf: return "Sói đầu đàn";
+            case Role.Guardian: return "Bác sĩ";
+            case Role.Cursed: return "Bán sói";
+            case Role.Tanner: return "Thằng ngố";
+            case Role.AuraSeer: return "Thầy bói";
+            case Role.Detective: return "Thám tử";
             case Role.SerialKiller: return "Sát nhân";
             default: return role.ToString();
         }
@@ -380,9 +424,15 @@ public class GameUI : MonoBehaviour
         switch (role)
         {
             case Role.Villager: return "Tìm ra Sói và vote treo cổ.";
-            case Role.Werewolf: return "Mỗi đêm cùng bầy cắn một người.";
-            case Role.Seer: return "Mỗi đêm soi vai một người.";
-            case Role.Witch: return "Có 1 thuốc cứu và 1 thuốc độc. Không dùng thuốc độc đêm đầu.";
+            case Role.Werewolf: return "Từ đêm thứ hai, cùng bầy cắn một người.";
+            case Role.Seer: return "Mỗi đêm soi một người có phải Sói không.";
+            case Role.Witch: return "Có 1 thuốc cứu và 1 thuốc độc, được dùng cả hai trong một đêm.";
+            case Role.AlphaWolf: return "Một lần mỗi ván, sau khi có Sói bị treo cổ, được biến con mồi thành Sói.";
+            case Role.Guardian: return "Mỗi đêm che chở một người khác, không chọn một người hai đêm liền.";
+            case Role.Cursed: return "Là dân làng, nhưng bị Sói cắn thì hóa Sói.";
+            case Role.Tanner: return "Bạn thắng nếu bị cả làng treo cổ.";
+            case Role.AuraSeer: return "Mỗi đêm xem một người có vai đặc biệt không.";
+            case Role.Detective: return "Một lần mỗi ván, biết trong 3 người ngồi cạnh nhau có Sói không.";
             default: return "";
         }
     }

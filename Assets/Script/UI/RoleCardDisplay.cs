@@ -15,7 +15,8 @@ public class RoleCardDisplay : MonoBehaviour
         switch (role)
         {
             case Role.Villager: return villagerSprite;
-            case Role.Werewolf: return werewolfSprite;
+            case Role.Werewolf:
+            case Role.AlphaWolf: return werewolfSprite;
             case Role.Seer: return seerSprite;
             case Role.Witch: return witchSprite;
             default: return null;
