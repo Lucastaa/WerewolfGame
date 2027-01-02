@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 7579871269751536004}
   - component: {fileID: 2099396918570071425}
   - component: {fileID: 6188724003091775484}
+  - component: {fileID: 5965990179577592909}
   m_Layer: 0
   m_Name: PlayerPrefab
   m_TagString: Untagged
@@ -49,8 +50,21 @@ MonoBehaviour:
   ObjectInterest: 1
   Flags: 262145
   NestedObjects: []
-  NetworkedBehaviours: []
+  NetworkedBehaviours:
+  - {fileID: 5965990179577592909}
   ForceRemoteRenderTimeframe: 0
+--- !u!114 &5965990179577592909
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2609475220046328147}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70c2037f5433b864b99c7eb3fa98005e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!212 &6188724003091775484
 SpriteRenderer:
   m_ObjectHideFlags: 0

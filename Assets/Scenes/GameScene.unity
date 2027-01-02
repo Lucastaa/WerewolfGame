@@ -236,11 +236,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ab70f7e48a32be4aa6587de36ef3334, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _currentPhase: 0
+  roleRevealDuration: 8
   nightDuration: 30
+  witchDuration: 15
   dayDuration: 30
   voteDuration: 20
   game_Start: {fileID: 1561500733}
+  uiFont: {fileID: 11400000, guid: 5829b20fc247ef94ea3db4ae1e8245f5, type: 2}
 --- !u!114 &190914352
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -272,7 +274,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   SortKey: 2686838372
   ObjectInterest: 1
-  Flags: 262145
+  Flags: 131073
   NestedObjects: []
   NetworkedBehaviours:
   - {fileID: 190914349}
@@ -656,7 +658,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   SortKey: 3680272746
   ObjectInterest: 1
-  Flags: 262145
+  Flags: 131073
   NestedObjects: []
   NetworkedBehaviours:
   - {fileID: 372785051}

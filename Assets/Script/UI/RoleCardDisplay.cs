@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.UI;
-using Fusion;
 
 public class RoleCardDisplay : MonoBehaviour
 {
@@ -10,46 +9,25 @@ public class RoleCardDisplay : MonoBehaviour
     public Sprite seerSprite;
     public Sprite witchSprite;
 
-    private PlayerInfo playerInfo;
-
-    void Start()
+    /// <summary>Hình lá bài của một vai, hoặc null nếu vai đó chưa có hình.</summary>
+    public Sprite GetSprite(Role role)
     {
-        playerInfo = GetComponent<PlayerInfo>();
-
-        if (playerInfo.Object.HasStateAuthority)
+        switch (role)
         {
-            ShowCard(playerInfo.role);
-        }
-        else
-        {
-            if (roleCardImage != null)
-                roleCardImage.gameObject.SetActive(false);
-            Debug.Log("Nguoi choi chua co role");
+            case Role.Villager: return villagerSprite;
+            case Role.Werewolf:
+            case Role.AlphaWolf: return werewolfSprite;
+            case Role.Seer: return seerSprite;
+            case Role.Witch: return witchSprite;
+            default: return null;
         }
     }
-    
+
     public void ShowCard(Role role)
     {
         if (roleCardImage == null) return;
 
-        roleCardImage.gameObject.SetActive(true);
-        switch (role)
-        {
-            case Role.Villager:
-                roleCardImage.sprite = villagerSprite;
-                break;
-            case Role.Werewolf:
-                roleCardImage.sprite = werewolfSprite;
-                break;
-            case Role.Seer:
-                roleCardImage.sprite = seerSprite;
-                break;
-            case Role.Witch:
-                roleCardImage.sprite = witchSprite;
-                break;
-            default:
-                roleCardImage.gameObject.SetActive(false);
-                break;
-        }
+        roleCardImage.sprite = GetSprite(role);
+        roleCardImage.gameObject.SetActive(roleCardImage.sprite != null);
     }
 }
